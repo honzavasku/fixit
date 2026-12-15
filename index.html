@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FixIt – řemeslník na dosah</title>
   <meta name="description" content="FixIt: popište problém v domácnosti a ukážeme vám nejbližší vhodné řemeslníky na mapě. Ukázkový školní prototyp, data jsou smyšlená.">
-  <meta name="theme-color" content="#031927">
+  <meta name="theme-color" content="#020f18">
+  <script>document.documentElement.classList.add('fx')</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23BA1200'/%3E%3Cpath d='M17.5 8.5a5 5 0 0 0-6.7 6.3L6 19.6 8.4 22l4.8-4.8a5 5 0 0 0 6.3-6.7l-3.2 3.2-2.2-.6-.6-2.2z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="modern.css">
 </head>
 <body class="role-unknown">
   <a class="skip-link" href="#main">Přeskočit na obsah</a>
@@ -51,33 +53,73 @@
   <main id="main" tabindex="-1">
 
     <!-- ==================== #/ – ÚVOD A VYHLEDÁVÁNÍ ==================== -->
-    <section id="view-home" class="screen-form" aria-labelledby="form-title" data-view="home">
-      <div class="blob blob-a" aria-hidden="true"></div>
-      <div class="blob blob-b" aria-hidden="true"></div>
+    <section id="view-home" class="screen-form glow" aria-labelledby="form-title" data-view="home">
+      <div class="aurora" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+      <div class="grid-bg" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="spot" aria-hidden="true"></div>
 
-      <div class="hero">
-        <p class="eyebrow">Rakovnicko · Tuchlovice · Kladensko</p>
-        <h1 id="form-title">Něco doma nefunguje?<br><span>Řemeslník je blíž, než myslíte.</span></h1>
-        <p class="lead">Popište problém a ukážeme vám nejbližší vhodné řemeslníky na mapě i v seznamu. Pro klienty zdarma.</p>
+      <div class="hero-grid">
+        <div class="hero">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Rakovnicko · Tuchlovice · Kladensko</p>
+          <h1 id="form-title" aria-label="Něco doma nefunguje? Řemeslník je blíž, než myslíte.">
+            <span class="h1-top" aria-hidden="true">Něco doma <span class="rot" id="rot"></span><span class="q">?</span></span>
+            <span class="grad" aria-hidden="true">Řemeslník je blíž, než myslíte.</span>
+          </h1>
+          <p class="lead">Popište problém a ukážeme vám nejbližší vhodné řemeslníky na mapě i v seznamu. Pro klienty zdarma.</p>
+          <ul class="trust" aria-label="Výhody">
+            <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Zdarma pro klienty</li>
+            <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Ověření řemeslníci</li>
+            <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Termíny na dosah</li>
+          </ul>
+        </div>
+
+        <div class="stage" id="stage" aria-hidden="true">
+          <svg class="blob-svg" viewBox="0 0 400 400" focusable="false">
+            <defs>
+              <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a4d"/><stop offset="1" stop-color="#BA1200"/></linearGradient>
+              <linearGradient id="gB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DD1F1"/><stop offset="1" stop-color="#508AA8"/></linearGradient>
+              <radialGradient id="gC" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></radialGradient>
+              <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+            </defs>
+            <path id="blob-glow" fill="url(#gA)" opacity=".55" filter="url(#soft)"/>
+            <path id="blob-b" fill="url(#gB)" opacity=".9"/>
+            <path id="blob-a" fill="url(#gA)"/>
+            <path id="blob-c" fill="url(#gC)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+          </svg>
+          <div class="stage-icon" id="stage-icon"></div>
+          <div class="chip-float cf1"><span class="cf-dot"></span><b id="cf-1">Instalatér</b><small id="cf-1s">1,2 km</small></div>
+          <div class="chip-float cf2"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.6 5.9 21.1l1.4-6.8L2.2 9.6l6.9-.8z" fill="#ffc94d"/></svg><b>4,9</b><small>Ověřený</small></div>
+          <div class="chip-float cf3"><span class="cf-live"></span><b>Volný dnes</b><small>16:00</small></div>
+        </div>
       </div>
 
-      <form id="search-form" class="form-card" novalidate autocomplete="off">
+      <form id="search-form" class="form-card glow" novalidate autocomplete="off">
+        <span class="beam" aria-hidden="true"></span>
 
-        <!-- 1) Kategorie: proklik po úrovních + hledání -->
-        <fieldset class="field-group" id="category-picker">
-          <legend><span class="step">1</span> Vyberte typ problému <small>(nepovinné – když nevyberete, určíme ho z popisu)</small></legend>
-          <div class="cat-search">
-            <label for="cat-search" class="sr-only">Hledat v oborech</label>
-            <input id="cat-search" type="search" placeholder="Hledat obor, např. kohoutek, zásuvka, kácení…" autocomplete="off">
+        <!-- 1) Popis -->
+        <div class="field-group">
+          <label for="problem" class="field-label"><span class="step">1</span> Co se stalo?</label>
+          <textarea id="problem" name="problem" rows="3" placeholder="např. kape mi kohoutek u umyvadla" aria-describedby="problem-hint problem-error"></textarea>
+          <p id="problem-hint" class="help" aria-live="polite"></p>
+          <p id="problem-error" class="error" role="alert" hidden></p>
+
+          <div class="examples" role="group" aria-label="Příklady popisu problému – klikněte pro vložení">
+            <span class="examples-label">Zkuste:</span>
+            <button type="button" class="chip" data-example="kape mi kohoutek u umyvadla">kape mi kohoutek</button>
+            <button type="button" class="chip" data-example="nejde světlo a vyhodilo jistič">nejde světlo, vyhodilo jistič</button>
+            <button type="button" class="chip" data-example="radiátor v obýváku je studený">studený radiátor</button>
+            <button type="button" class="chip" data-example="zabouchl jsem si dveře a nemám klíč">zabouchnuté dveře</button>
+            <button type="button" class="chip chip-sos" data-example="cítím plyn">cítím plyn</button>
           </div>
-          <nav id="cat-crumbs" class="crumbs" aria-label="Cesta v oborech"></nav>
-          <div id="cat-body" class="cat-body"></div>
-          <p id="cat-selected" class="cat-selected" aria-live="polite" hidden></p>
-        </fieldset>
+        </div>
+
+        <!-- Upozornění na zápach plynu -->
+        <div id="gas-alert-form" class="gas-alert" role="alert" hidden></div>
 
         <!-- 2) Adresa (s našeptáváním, pokud je klíč Mapy.com) -->
         <div class="field-group">
-          <label for="address" class="field-label"><span class="step">2</span> Adresa <small>(obec a ulice)</small></label>
+          <label for="address" class="field-label"><span class="step">2</span> Kde to je? <small>(obec a ulice)</small></label>
           <div class="combo">
             <input id="address" name="address" type="text" inputmode="text" autocomplete="off"
                    role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-list"
@@ -98,37 +140,70 @@
           </div>
         </div>
 
-        <!-- 3) Popis -->
-        <div class="field-group">
-          <label for="problem" class="field-label"><span class="step">3</span> Popište svůj problém</label>
-          <textarea id="problem" name="problem" rows="3" placeholder="např. kape mi kohoutek u umyvadla" aria-describedby="problem-hint problem-error"></textarea>
-          <p id="problem-hint" class="help" aria-live="polite"></p>
-          <p id="problem-error" class="error" role="alert" hidden></p>
+        <!-- 3) Kategorie: volitelně, proklik po úrovních + hledání -->
+        <details class="cat-details" id="cat-details">
+          <summary><span class="step step-opt">3</span> Upřesnit obor ručně <small>(nepovinné, jinak ho určíme z popisu)</small><span class="chev" aria-hidden="true"></span></summary>
+          <fieldset class="field-group" id="category-picker">
+            <legend class="sr-only">Typ problému</legend>
+            <div class="cat-search">
+              <label for="cat-search" class="sr-only">Hledat v oborech</label>
+              <input id="cat-search" type="search" placeholder="Hledat obor, např. kohoutek, zásuvka, kácení…" autocomplete="off">
+            </div>
+            <nav id="cat-crumbs" class="crumbs" aria-label="Cesta v oborech"></nav>
+            <div id="cat-body" class="cat-body"></div>
+            <p id="cat-selected" class="cat-selected" aria-live="polite" hidden></p>
+          </fieldset>
+        </details>
 
-          <div class="examples" role="group" aria-label="Příklady popisu problému – klikněte pro vložení">
-            <span class="examples-label">Příklady:</span>
-            <button type="button" class="chip" data-example="kape mi kohoutek u umyvadla">kape mi kohoutek</button>
-            <button type="button" class="chip" data-example="nejde světlo a vyhodilo jistič">nejde světlo, vyhodilo jistič</button>
-            <button type="button" class="chip" data-example="radiátor v obýváku je studený">studený radiátor</button>
-            <button type="button" class="chip" data-example="zabouchl jsem si dveře a nemám klíč">zabouchnuté dveře</button>
-            <button type="button" class="chip" data-example="cítím plyn">cítím plyn</button>
-          </div>
-        </div>
-
-        <!-- Upozornění na zápach plynu -->
-        <div id="gas-alert-form" class="gas-alert" role="alert" hidden></div>
-
-        <button type="submit" class="btn btn-primary btn-xl" id="submit-btn">
+        <button type="submit" class="btn btn-primary btn-xl magnetic" id="submit-btn">
           <span class="btn-label">Najít řemeslníky</span>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </form>
 
-      <ol class="how">
-        <li><b>1</b> Popíšete problém</li>
-        <li><b>2</b> Ukážeme nejbližší řemeslníky</li>
-        <li><b>3</b> Napíšete nebo zavoláte</li>
-      </ol>
+      <!-- Bento: proč FixIt -->
+      <section class="bento" aria-labelledby="bento-title">
+        <h2 id="bento-title" class="sr-only">Jak FixIt funguje</h2>
+
+        <article class="bento-card b-ai glow" data-reveal>
+          <p class="b-kicker">1 · Popíšete</p>
+          <h3>Napíšete jednou větou. Obor poznáme my.</h3>
+          <div class="demo-type" aria-hidden="true">
+            <span class="dt-text" id="dt-text"></span><span class="dt-caret"></span>
+            <span class="dt-arrow">→</span><span class="dt-result" id="dt-result"></span>
+          </div>
+        </article>
+
+        <article class="bento-card b-map glow" data-reveal style="--d:80ms">
+          <p class="b-kicker">2 · Uvidíte</p>
+          <h3>Nejbližší řemeslníci na mapě</h3>
+          <svg class="mini-map" viewBox="0 0 240 130" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="rgba(157,209,241,.18)" stroke-width="1"><path d="M0 30h240M0 65h240M0 100h240M40 0v130M100 0v130M160 0v130M210 0v130"/></g>
+            <circle class="mm-ring" cx="120" cy="66" r="44" fill="rgba(157,209,241,.08)" stroke="#508AA8" stroke-dasharray="4 5"/>
+            <circle class="mm-pulse" cx="120" cy="66" r="6" fill="none" stroke="#ff6a4d" stroke-width="2"/>
+            <circle cx="120" cy="66" r="6" fill="#BA1200" stroke="#fff" stroke-width="2"/>
+            <g fill="#9DD1F1" stroke="#031927" stroke-width="2"><circle class="mm-pin p1" cx="92" cy="48" r="6"/><circle class="mm-pin p2" cx="156" cy="82" r="6"/><circle class="mm-pin p3" cx="168" cy="44" r="6"/><circle class="mm-pin p4" cx="78" cy="88" r="6"/></g>
+          </svg>
+        </article>
+
+        <article class="bento-card b-ok glow" data-reveal style="--d:140ms">
+          <p class="b-kicker">3 · Ozvete se</p>
+          <h3>Napíšete nebo zavoláte</h3>
+          <div class="ok-row" aria-hidden="true"><span class="ok-chip">Ověřený</span><span class="ok-chip ok-green"><i></i>Volný dnes</span></div>
+        </article>
+
+        <article class="bento-card b-free glow" data-reveal style="--d:200ms">
+          <p class="b-kicker">Cena pro klienta</p>
+          <p class="big"><span data-count="0">0</span> Kč</p>
+          <p class="b-sub">Hledání i kontakt jsou pro klienty zdarma.</p>
+        </article>
+
+        <article class="bento-card b-stat glow" data-reveal style="--d:260ms">
+          <p class="b-kicker">V ukázkových datech</p>
+          <p class="big"><span id="stat-craftsmen" data-count="18">18</span></p>
+          <p class="b-sub">řemeslníků, které si můžete prohlédnout v tomto demu</p>
+        </article>
+      </section>
     </section>
 
     <!-- ==================== #/hledat – VÝSLEDKY ==================== -->
@@ -144,6 +219,10 @@
       <div class="results" id="results" data-tab="list">
         <div class="map-pane" id="map-pane" role="tabpanel" aria-labelledby="tab-map">
           <div id="map" aria-label="Mapa s řemeslníky v okolí"></div>
+          <button type="button" class="map-style" id="map-style" aria-pressed="false" aria-label="Přepnout na světlou mapu" title="Světlá / tmavá mapa">
+            <svg class="ico-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+            <svg class="ico-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
           <p id="map-fallback" class="map-fallback" hidden>Mapu se nepodařilo načíst (zkontrolujte připojení k internetu). Seznam řemeslníků funguje dál.</p>
           <p id="map-notice" class="map-notice" role="alert" hidden></p>
         </div>
@@ -177,6 +256,7 @@
 
     <!-- ==================== OSTATNÍ STRÁNKY (obsah vykresluje pages.js) ==================== -->
     <section id="view-pro" class="page" data-view="pro" aria-labelledby="pro-title" hidden></section>
+    <section id="view-leads" class="page" data-view="leads" aria-labelledby="leads-title" hidden></section>
     <section id="view-fees" class="page" data-view="fees" aria-labelledby="fees-title" hidden></section>
     <section id="view-profile" class="page" data-view="profile" aria-labelledby="profile-title" hidden></section>
     <section id="view-register" class="page" data-view="register" aria-labelledby="register-title" hidden></section>
@@ -187,6 +267,15 @@
     <strong>FixIt – ukázkový prototyp, data jsou smyšlená.</strong>
     <span>Školní projekt · Základy podnikání · <span id="footer-map-credit"></span></span>
   </footer>
+
+  <!-- ==================== ANALÝZA PŘED VÝSLEDKY ==================== -->
+  <div id="think" class="think" hidden role="status" aria-live="polite">
+    <div class="think-card">
+      <div class="think-orb" aria-hidden="true"><svg viewBox="0 0 400 400"><defs><linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a4d"/><stop offset="1" stop-color="#BA1200"/></linearGradient></defs><path id="think-blob" fill="url(#gT)"/></svg></div>
+      <h2 class="think-title">Hledáme pro vás řemeslníka</h2>
+      <ol class="think-steps" id="think-steps"></ol>
+    </div>
+  </div>
 
   <!-- ==================== VÝBĚR ROLE (první návštěva) ==================== -->
   <div id="role-modal" class="modal" hidden>
@@ -273,6 +362,8 @@
       </div>
       <p id="chat-note" class="chat-note">Demo: odpovědi řemeslníka jsou simulované, zpráva nikam skutečně neodchází.</p>
       <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Konverzace"></div>
+      <div id="chat-actions" class="chat-actions" hidden></div>
+      <p id="chat-warn" class="chat-warn" role="status" hidden></p>
       <form id="chat-form" class="chat-form">
         <label for="chat-input" class="sr-only">Vaše zpráva</label>
         <textarea id="chat-input" rows="1" placeholder="Napište zprávu…" maxlength="1000"></textarea>
@@ -293,6 +384,7 @@
   <script src="data-source.js"></script>
   <script src="auth.js"></script>
   <script src="pages.js"></script>
+  <script src="fx.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

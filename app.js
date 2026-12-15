@@ -44,6 +44,7 @@ const NAV = {
   ],
   craftsman: [
     { href: '#/registrace-remeslnika', label: 'Registrace řemeslníka', paths: ['/registrace-remeslnika'] },
+    { href: '#/poptavky', label: 'Poptávky', paths: ['/poptavky'] },
     { href: '#/profil', label: 'Můj profil', paths: ['/profil'] },
     { href: '#/poplatky', label: 'Ceník poplatků', paths: ['/poplatky'] },
   ],
@@ -83,10 +84,10 @@ function chooseRole(role) {
 /* ==========================================================================
    Router
    ========================================================================== */
-const VIEWS = { '/': 'home', '/hledat': 'results', '/poplatky': 'fees', '/profil': 'profile', '/registrace-remeslnika': 'register' };
+const VIEWS = { '/': 'home', '/hledat': 'results', '/poplatky': 'fees', '/poptavky': 'leads', '/profil': 'profile', '/registrace-remeslnika': 'register' };
 const TITLES = {
   home: 'FixIt – řemeslník na dosah', pro: 'FixIt – pro řemeslníky', results: 'Výsledky hledání – FixIt',
-  fees: 'Ceník poplatků – FixIt', profile: 'Můj profil – FixIt', register: 'Registrace řemeslníka – FixIt',
+  fees: 'Ceník poplatků – FixIt', leads: 'Poptávky – FixIt', profile: 'Můj profil – FixIt', register: 'Registrace řemeslníka – FixIt',
 };
 
 function parseHash() {
@@ -107,17 +108,24 @@ async function route() {
   if (!view) { location.replace('#/'); return; }
   if (view === 'home' && Roles.get() === 'craftsman') view = 'pro';
 
-  $$('main > [data-view]').forEach((s) => { s.hidden = s.dataset.view !== view; });
-  document.body.classList.toggle('is-results', view === 'results');
-  document.title = TITLES[view];
-  applyRole();
-
   const ctx = pageContext();
-  if (view === 'results') {
-    if (!runSearchFromParams(params)) { location.replace('#/'); return; }
-  } else if (view === 'fees') Pages.fees($('#view-fees'));
-  else if (view === 'pro') Pages.craftsmanHome($('#view-pro'));
-  else if (view === 'profile') await Pages.profile($('#view-profile'), ctx);
+  let searchOk = true;
+  const swap = () => {
+    $$('main > [data-view]').forEach((s) => { s.hidden = s.dataset.view !== view; });
+    document.body.classList.toggle('is-results', view === 'results');
+    document.body.classList.toggle('is-home', view !== 'results');
+    document.title = TITLES[view];
+    applyRole();
+    if (view === 'results') searchOk = runSearchFromParams(params);
+    else if (view === 'fees') Pages.fees($('#view-fees'));
+    else if (view === 'pro') Pages.craftsmanHome($('#view-pro'));
+    else if (view === 'leads') Pages.leads($('#view-leads'));
+  };
+  // synchronní stránky se přepínají plynulým přechodem, ostatní (načítají data) hned
+  if (['home', 'results', 'fees', 'pro', 'leads'].includes(view)) await FX.viewTransition(swap);
+  else { swap(); FX.closeThink(); }
+  if (!searchOk) { location.replace('#/'); return; }
+  if (view === 'profile') await Pages.profile($('#view-profile'), ctx);
   else if (view === 'register') await Pages.register($('#view-register'), ctx);
   if (token !== routeToken) return;
 
@@ -260,10 +268,16 @@ function onTownContinue() {
 
 /** Přejde na #/hledat; parametry v URL umožní obnovit stránku i tlačítko Zpět. */
 function goSearch(origin) {
-  const p = new URLSearchParams({ lat: origin.lat.toFixed(5), lng: origin.lng.toFixed(5), a: origin.label, q: $('#problem').value.trim() });
+  const problem = $('#problem').value.trim();
+  const p = new URLSearchParams({ lat: origin.lat.toFixed(5), lng: origin.lng.toFixed(5), a: origin.label, q: problem });
   const cat = CategoryPicker.getSelected();
   if (cat) p.set('kat', cat);
-  navigate('#/hledat?' + p);
+  // krátká animovaná „analýza“ ukazuje skutečný výsledek rozpoznání oboru
+  const cls = classifyProblem(problem);
+  const catId = cat || cls.categoryId;
+  FX.think({
+    problem, category: catId ? Tree.pathNames(catId) : '', place: origin.label.split(',')[0], urgent: cls.gas,
+  }, () => navigate('#/hledat?' + p));
 }
 
 /* ==========================================================================
@@ -363,8 +377,60 @@ function paintFav(btn, on) {
   btn.setAttribute('aria-label', on ? `Odebrat ${name} z oblíbených` : `Přidat ${name} do oblíbených`);
 }
 
-function cardHtml(c) {
+/* ---------- Skryté kontakty, dokončené zakázky ---------- */
+const jobsKey = () => `jobs:${Auth.user()?.id || 'anon'}`;
+const loadJobs = () => { const j = storage.getJson(jobsKey(), {}); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; };
+const saveJobs = (j) => storage.setJson(jobsKey(), j);
+
+/** Kontakt řemeslníka se klientovi ukáže, až řemeslník odpoví v chatu (v ostrém provozu: po zaplacení odemčení poptávky). */
+const contactUnlocked = (cid) => loadChat(cid).some((m) => m.from === 'them');
+
+const maskPhone = (p) => { let n = 0; return String(p).replace(/\d/g, (d) => (++n <= 4 ? d : '•')); };
+const maskEmail = (e) => String(e).replace(/^(.).*$/, '$1•••@•••');
+
+function contactBlockHtml(c) {
+  const open = contactUnlocked(c.id);
+  const job = loadJobs()[c.id];
   const phoneHref = c.phone ? 'tel:' + c.phone.replace(/\s/g, '') : '';
+  const own = job?.review ? `
+      <blockquote class="review review-own">
+        <p>${job.review.text ? `„${esc(job.review.text)}“` : 'Bez komentáře'}</p>
+        <footer>– Vaše recenze, ${'★'.repeat(job.review.stars)}<span class="sr-only"> ${job.review.stars} z 5</span>
+          <span class="via">✓ zakázka přes FixIt · záruka 6 měsíců (návrh)</span></footer>
+      </blockquote>` : '';
+  let contact;
+  if (open && (c.phone || c.email)) {
+    contact = `<ul class="contact">
+        ${c.phone ? `<li><a href="${esc(phoneHref)}">${esc(c.phone)}</a></li>` : ''}
+        ${c.email ? `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}
+      </ul>`;
+  } else if (open) {
+    contact = '<p class="contact locked">Domluva probíhá přes chat.</p>';
+  } else {
+    contact = `<p class="contact locked">${LOCK}
+        ${c.phone ? `<span class="masked" aria-label="Telefon skrytý">${esc(maskPhone(c.phone))}</span>` : ''}
+        ${c.email ? `<span class="masked" aria-label="E-mail skrytý">${esc(maskEmail(c.email))}</span>` : ''}
+        <span class="lock-hint">Kontakt se zobrazí, jakmile řemeslník odpoví na vaši zprávu. <a href="#/poplatky">Proč?</a></span></p>`;
+  }
+  const again = job?.done && !job.again;
+  return `${own}${contact}
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-act="chat" data-id="${esc(c.id)}">${open ? 'Otevřít chat' : 'Napsat zprávu'}</button>
+        ${open && phoneHref ? `<a class="btn btn-secondary" href="${esc(phoneHref)}">Zavolat</a>` : ''}
+        ${again ? `<button type="button" class="btn btn-secondary" data-act="rebook" data-id="${esc(c.id)}">Zadat znovu</button>` : ''}
+      </div>`;
+}
+
+/** Překreslí jen spodní část karty (kontakt, vlastní recenze, tlačítka), aby se nespouštěly animace celého seznamu. */
+function refreshCard(cid) {
+  const c = state.results.find((r) => r.id === cid);
+  const box = document.getElementById('card-' + cid)?.querySelector('.card-extra');
+  if (c && box) box.innerHTML = contactBlockHtml(c);
+}
+
+const TOP_LABEL = { nearest: 'Nejbližší', rating: 'Nejlépe hodnocený', soonest: 'Nejdřív volný' };
+
+function cardHtml(c, i = 0) {
   const catIcon = Tree.get(c.categoryIds[0])?.icon || 'generic';
   const fav = state.favorites.has(c.id);
   const verified = c.verified ? `
@@ -382,20 +448,15 @@ function cardHtml(c) {
   const review = c.review ? `
       <blockquote class="review">
         <p>„${esc(c.review.text)}“</p>
-        <footer>– ${esc(c.review.author)}, ${'★'.repeat(c.review.stars)}<span class="sr-only"> ${c.review.stars} z 5</span></footer>
+        <footer>– ${esc(c.review.author)}, ${'★'.repeat(c.review.stars)}<span class="sr-only"> ${c.review.stars} z 5</span> <span class="via">✓ zakázka přes FixIt</span></footer>
       </blockquote>` : '';
-  const contact = c.phone || c.email
-    ? `<ul class="contact">
-        ${c.phone ? `<li><a href="${esc(phoneHref)}">${esc(c.phone)}</a></li>` : ''}
-        ${c.email ? `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}
-      </ul>`
-    : `<p class="contact locked">${LOCK} Kontakt se odemyká za 100 Kč (návrh, viz <a href="#/poplatky">poplatky</a>)</p>`;
 
   return `
-    <article class="card${c.id === state.selectedId ? ' is-selected' : ''}" id="card-${esc(c.id)}" data-id="${esc(c.id)}" aria-labelledby="name-${esc(c.id)}">
+    <article class="card glow${c.id === state.selectedId ? ' is-selected' : ''}" style="--i:${Math.min(i, 12)}" id="card-${esc(c.id)}" data-id="${esc(c.id)}" aria-labelledby="name-${esc(c.id)}">
       <div class="card-top">
         <img class="avatar" src="${avatarUri(c.name, c.id)}" width="56" height="56" alt="Avatar z iniciálů: ${esc(c.name)}">
         <div class="card-id">
+          ${i === 0 ? `<span class="top-pick">★ ${esc(TOP_LABEL[state.sort] || 'Nejbližší')}</span>` : ''}
           <h3 id="name-${esc(c.id)}">${esc(c.name)}</h3>
           <p class="role">${iconSvg(catIcon, 16)} ${esc(c.role)}</p>
           ${verified}
@@ -410,11 +471,7 @@ function cardHtml(c) {
       ${review}
       <p class="avail${c.next.today ? ' avail-today' : ''}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         <span>Nejbližší termín: <strong>${esc(c.next.text)}</strong></span></p>
-      ${contact}
-      <div class="actions">
-        <button type="button" class="btn btn-primary" data-act="chat" data-id="${esc(c.id)}">Napsat zprávu</button>
-        ${phoneHref ? `<a class="btn btn-secondary" href="${esc(phoneHref)}">Zavolat</a>` : ''}
-      </div>
+      <div class="card-extra">${contactBlockHtml(c)}</div>
     </article>`;
 }
 
@@ -463,11 +520,11 @@ function ensureMap() {
   return true;
 }
 
-function pinIcon(iconKey, selected) {
+function pinIcon(iconKey, selected, i = 0) {
   return L.divIcon({
     className: 'pin-wrap',
-    html: `<div class="pin${selected ? ' is-selected' : ''}">${iconSvg(iconKey, 18)}</div>`,
-    iconSize: [38, 46], iconAnchor: [19, 44], popupAnchor: [0, -40],
+    html: `<div class="pin-drop" style="animation-delay:${Math.min(i, 14) * 70 + 150}ms"><div class="pin${selected ? ' is-selected' : ''}">${iconSvg(iconKey, 22)}</div></div>`,
+    iconSize: [46, 56], iconAnchor: [23, 54], popupAnchor: [0, -50],
   });
 }
 
@@ -490,9 +547,9 @@ function renderMap() {
   you.bindPopup(`<strong>Vy</strong><br>${esc(state.origin.label)}`);
 
   const bounds = [[lat, lng]];
-  visibleResults().forEach((c) => {
+  visibleResults().forEach((c, idx) => {
     const icon = Tree.get(c.categoryIds[0])?.icon || 'generic';
-    const m = L.marker([c.lat, c.lng], { icon: pinIcon(icon, false), title: `${c.name} – ${c.role}`, keyboard: true }).addTo(mapLayer);
+    const m = L.marker([c.lat, c.lng], { icon: pinIcon(icon, false, idx), title: `${c.name} – ${c.role}`, keyboard: true }).addTo(mapLayer);
     m.bindPopup(`<strong>${esc(c.name)}</strong><br>${esc(c.role)} · ${formatKm(c.distanceKm)}` +
       `<br><button type="button" class="popup-show" data-id="${esc(c.id)}">Zobrazit kartu</button>`);
     m.on('click', () => selectCraftsman(c.id, { fromMap: true }));
@@ -522,7 +579,8 @@ function renderMap() {
 function fitMap() {
   if (!map || !mapBounds) return;
   map.invalidateSize();
-  if (mapBounds.length > 1) map.fitBounds(mapBounds, { padding: [48, 48], maxZoom: 13 });
+  const panel = window.innerWidth >= 900 ? ($('#list-pane')?.offsetWidth || 0) + 40 : 0;
+  if (mapBounds.length > 1) map.fitBounds(mapBounds, { paddingTopLeft: [48, 48], paddingBottomRight: [48 + panel, 48], maxZoom: 13 });
   else map.setView(mapBounds[0], 12);
   mapNeedsFit = false;
 }
@@ -557,7 +615,7 @@ function setResultsTab(tab) {
    Chat – simulovaný, konverzace v localStorage (fixit:chat:<uživatel>:<řemeslník>)
    Psát zprávy smí jen přihlášený uživatel.
    ========================================================================== */
-const chat = { c: null, opener: null, timers: {} };
+const chat = { c: null, opener: null, timers: {}, reviewOpen: false, stars: 0 };
 
 function priceReplyText(c) {
   const g = Prices.forCategory(c.categoryIds[0])[0];
@@ -594,6 +652,45 @@ function renderChat(typing = false) {
     </div>`).join('') +
     (typing ? `<div class="msg msg-them"><div class="bubble typing" aria-label="${esc(c.name)} píše"><span></span><span></span><span></span></div></div>` : '');
   log.scrollTop = log.scrollHeight;
+  renderChatActions();
+}
+
+/* ---------- Ochrana před obcházením portálu ---------- */
+const PHONE_RE = /(?:\+|00)?\d(?:[ \-]?\d){7,}/g;
+const EMAIL_RE = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
+const LINK_RE = /\b(?:https?:\/\/|www\.)\S+/gi;
+
+/** Skryje telefony, e-maily a odkazy. Vrací nový text a informaci, zda se něco skrývalo. */
+function maskContacts(text) {
+  let hit = false;
+  const sub = (re) => { text = text.replace(re, () => { hit = true; return '[skryto]'; }); };
+  sub(EMAIL_RE); sub(LINK_RE); sub(PHONE_RE);
+  return { text, hit };
+}
+
+function renderChatActions() {
+  const box = $('#chat-actions');
+  const c = chat.c;
+  if (!c || !contactUnlocked(c.id)) { box.hidden = true; box.innerHTML = ''; return; }
+  const job = loadJobs()[c.id];
+  box.hidden = false;
+  if (chat.reviewOpen) {
+    box.innerHTML = `
+      <form id="review-form" class="review-form">
+        <p class="rf-title">Jak to dopadlo? Hodnotit lze jen zakázky vyřízené přes FixIt.</p>
+        <div class="stars-input" role="group" aria-label="Hodnocení">${[1, 2, 3, 4, 5].map((n) =>
+          `<button type="button" data-star="${n}" aria-pressed="${chat.stars >= n}" aria-label="${n} z 5" class="${chat.stars >= n ? 'on' : ''}">★</button>`).join('')}</div>
+        <textarea id="review-text" rows="2" maxlength="300" placeholder="Pár slov k práci (nepovinné)"></textarea>
+        <div class="rf-btns">
+          <button type="submit" class="btn btn-primary">Odeslat recenzi</button>
+          <button type="button" class="btn btn-secondary" data-chat-act="cancel">Zrušit</button>
+        </div>
+      </form>`;
+  } else if (job?.done && !job.again) {
+    box.innerHTML = '<p class="done-line">✓ Zakázka dokončena přes FixIt. Na práci platí záruka 6 měsíců (návrh).</p>';
+  } else {
+    box.innerHTML = '<button type="button" class="btn btn-secondary" data-chat-act="finish">Označit zakázku jako dokončenou</button>';
+  }
 }
 
 function pushMessage(cid, from, text, demo = false) {
@@ -611,13 +708,16 @@ function scheduleReply(c) {
     if (chatKey(c.id) !== key) return;               // mezitím se uživatel odhlásil / přepnul
     const repliesSoFar = loadChat(c.id).filter((m) => m.from === 'them').length;
     pushMessage(c.id, 'them', SIMULATED_REPLIES[Math.min(repliesSoFar, SIMULATED_REPLIES.length - 1)](c), true);
+    refreshCard(c.id);
     if (chat.c?.id === c.id) renderChat(false);
   }, 1400 + Math.random() * 900);
 }
 
-function openChat(c, opener) {
+function openChat(c, opener, { again = false } = {}) {
   Auth.require('Pro psaní zprávy řemeslníkovi se prosím přihlaste.', () => {
     chat.c = c;
+    chat.reviewOpen = false; chat.stars = 0;
+    $('#chat-warn').hidden = true;
     $('#chat-avatar').src = avatarUri(c.name, c.id);
     $('#chat-avatar').alt = `Avatar z iniciálů: ${c.name}`;
     $('#chat-title').textContent = c.name;
@@ -630,6 +730,14 @@ function openChat(c, opener) {
       pushMessage(c.id, 'me', first);
       scheduleReply(c);
     }
+    if (again) {
+      const jobs = loadJobs();
+      jobs[c.id] = { ...(jobs[c.id] || {}), again: true };
+      saveJobs(jobs);
+      pushMessage(c.id, 'me', 'Dobrý den, rád bych zadal další zakázku. Máte v nejbližších dnech volno?');
+      scheduleReply(c);
+      refreshCard(c.id);
+    }
     renderChat();
     Modal.open($('#chat'), { opener: opener || document.activeElement, focus: '#chat-input', onClose: () => { chat.c = null; } });
   }, opener);
@@ -641,7 +749,15 @@ function initChat() {
     const input = $('#chat-input');
     const text = input.value.trim();
     if (!text || !chat.c) return;
-    pushMessage(chat.c.id, 'me', text);
+    let out = text;
+    const warn = $('#chat-warn');
+    if (!contactUnlocked(chat.c.id)) {
+      const m = maskContacts(text);
+      out = m.text;
+      warn.hidden = !m.hit;
+      if (m.hit) warn.textContent = 'Telefon, e-mail ani odkaz zatím poslat nejde. Kontakty si vyměníte, jakmile řemeslník odpoví, a hrozí tím jinak obcházení portálu. Nahradili jsme je textem [skryto].';
+    } else warn.hidden = true;
+    pushMessage(chat.c.id, 'me', out);
     input.value = '';
     input.style.height = '';
     scheduleReply(chat.c);
@@ -658,10 +774,39 @@ function initChat() {
     e.target.style.height = 'auto';
     e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
   });
+  const actions = $('#chat-actions');
+  actions.addEventListener('click', (e) => {
+    const star = e.target.closest('[data-star]');
+    if (star) {
+      chat.stars = Number(star.dataset.star);
+      $$('[data-star]', actions).forEach((b) => {
+        const on = Number(b.dataset.star) <= chat.stars;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+      });
+      return;
+    }
+    const act = e.target.closest('[data-chat-act]')?.dataset.chatAct;
+    if (act === 'finish') { chat.reviewOpen = true; chat.stars = 0; renderChatActions(); $('[data-star]', actions)?.focus(); }
+    if (act === 'cancel') { chat.reviewOpen = false; renderChatActions(); }
+  });
+  actions.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!chat.c) return;
+    if (!chat.stars) { toast('Vyberte počet hvězdiček.', 'error'); return; }
+    const jobs = loadJobs();
+    jobs[chat.c.id] = { done: Date.now(), again: false, review: { stars: chat.stars, text: ($('#review-text').value || '').trim() } };
+    saveJobs(jobs);
+    chat.reviewOpen = false;
+    refreshCard(chat.c.id);
+    renderChatActions();
+    toast('Děkujeme za recenzi. Zakázka je dokončena a platí na ni záruka (návrh).');
+  });
   $('#chat-clear').addEventListener('click', () => {
     if (!chat.c) return;
     clearTimeout(chat.timers[chat.c.id]);
     storage.remove(chatKey(chat.c.id));
+    refreshCard(chat.c.id);
+    $('#chat-warn').hidden = true;
     renderChat();
     $('#chat-input').focus();
   });
@@ -705,6 +850,7 @@ async function init() {
 
   renderMapCredits();
   renderModeNote(boot.notice);
+  FX.setCraftsmenCount(state.data.craftsmen.length);
 
   await Auth.init(state.ds);
   // po přesměrování z e-mailu (PKCE) smažeme ?code=… z adresy
@@ -749,6 +895,20 @@ async function init() {
   $('#filter-today').addEventListener('change', (e) => { state.onlyToday = e.target.checked; renderResults(); });
   $$('.mobile-tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setResultsTab(b.dataset.tab)));
 
+  // přepínač světlé / tmavé mapy (volba se pamatuje)
+  const mapStyleBtn = $('#map-style');
+  const applyMapStyle = (light) => {
+    $('#map-pane').classList.toggle('is-light', light);
+    mapStyleBtn.setAttribute('aria-pressed', String(light));
+    mapStyleBtn.setAttribute('aria-label', light ? 'Přepnout na tmavou mapu' : 'Přepnout na světlou mapu');
+  };
+  applyMapStyle(storage.get('map-light') === '1');
+  mapStyleBtn.addEventListener('click', () => {
+    const light = !$('#map-pane').classList.contains('is-light');
+    applyMapStyle(light);
+    storage.set('map-light', light ? '1' : '0');
+  });
+
   // Delegace kliků v seznamu: chat, oblíbené, nebo výběr karty
   $('#cards').addEventListener('click', (e) => {
     const favBtn = e.target.closest('[data-act="fav"]');
@@ -757,6 +917,12 @@ async function init() {
     if (chatBtn) {
       const c = state.results.find((r) => r.id === chatBtn.dataset.id);
       if (c) openChat(c, chatBtn);
+      return;
+    }
+    const rebookBtn = e.target.closest('[data-act="rebook"]');
+    if (rebookBtn) {
+      const c = state.results.find((r) => r.id === rebookBtn.dataset.id);
+      if (c) openChat(c, rebookBtn, { again: true });
       return;
     }
     if (e.target.closest('a, button')) return;

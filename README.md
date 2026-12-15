@@ -29,6 +29,8 @@ FixIt je statický web, kde člověk popíše problém v domácnosti (např. „
 .
 ├── index.html             # kostra stránky, modální okna (role, přihlášení, chat)
 ├── style.css              # vzhled, paleta jako CSS proměnné, responzivita
+├── modern.css             # vizuální vrstva 2026 (hrdina, bento, plovoucí panel, animace) nad style.css
+├── fx.js                  # animace a efekty: měnící se slovo, morfující blob, přechody stránek, „analýza“
 ├── config.js              # TVÉ klíče (veřejné!) – prázdné = záložní režim
 ├── config.example.js      # vzor bez hodnot
 ├── util.js                # pomocné funkce, localStorage (prefix fixit:), modální okna, toasty

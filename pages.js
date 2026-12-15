@@ -53,6 +53,29 @@ const Pages = (() => {
           </article>
         </div>
 
+        <section class="plan" aria-labelledby="plan-title">
+          <h2 id="plan-title">Co plánujeme v další fázi</h2>
+          <article class="fee-card fee-plan">
+            <h3>Balíček kontaktů <span class="pill">návrh</span></h3>
+            <p class="fee-price">${czk(FEE_PREMIUM)} <small>měsíčně</small></p>
+            <ul>
+              <li>zahrnuje 5 odemčených kontaktů, další se dokupují po ${czk(FEE_CONTACT)}</li>
+              <li>pro aktivního řemeslníka vychází kontakt levněji a platba je předvídatelná</li>
+              <li>zavedeme, až budou poptávky chodit pravidelně</li>
+            </ul>
+            <p class="muted">Dnešní prémiový profil je jen zvýraznění a žádné kontakty nezahrnuje. Balíček by byl samostatná varianta, ne náhrada poplatku za kontakt.</p>
+          </article>
+        </section>
+
+        <section class="stay" aria-labelledby="stay-title">
+          <h2 id="stay-title">Proč se vyplatí zůstat na FixIt</h2>
+          <div class="fee-grid">
+            <article class="fee-card"><h3>Skryté kontakty</h3><p>Telefon a e-mail klienta uvidíte až po odemčení. Klient zase uvidí váš kontakt, až když odpovíte. Dokud se tak nestane, chat telefony, e-maily a odkazy nahrazuje textem [skryto].</p></article>
+            <article class="fee-card"><h3>Recenze jen z portálu</h3><p>Hodnocení může klient napsat jen k zakázce vyřízené přes FixIt. Řemeslník bez recenzí je v seznamu níž, a podle hodnocení klienti vybírají.</p></article>
+            <article class="fee-card"><h3>Záruka a opakování</h3><p>Záruku na práci (návrh) nabídneme jen u zakázek přes FixIt. Po dokončení půjde zadat zakázku znovu stejnému řemeslníkovi.</p></article>
+          </div>
+        </section>
+
         <section class="calc" aria-labelledby="calc-title">
           <h2 id="calc-title">Kalkulačka pro řemeslníky</h2>
           <form id="calc-form" novalidate>
@@ -72,6 +95,10 @@ const Pages = (() => {
           <details><summary>Co znamená „odemčený kontakt“?</summary><p>Řemeslník zaplatí ${czk(FEE_CONTACT)} za to, že uvidí kontakt a podrobnosti konkrétní poptávky. Do té doby vidí jen stručné informace (obor, obec).</p></details>
           <details><summary>Platí se za zobrazení profilu v seznamu?</summary><p>V návrhu ne. Profil v seznamu je zdarma, platí se až za odemčení poptávky.</p></details>
           <details><summary>K čemu je prémiový profil?</summary><p>Je to volitelné zvýraznění: odznak, výraznější karta a přednost při stejné vzdálenosti. Odemčené kontakty se platí zvlášť.</p></details>
+          <details><summary>Bude i předplatné?</summary><p>V dalších fázích ano, jako volitelný balíček (návrh ${czk(FEE_PREMIUM)} měsíčně, 5 kontaktů v ceně, další po ${czk(FEE_CONTACT)}). Na začátku zůstáváme u poplatku za kontakt: řemeslník nic neriskuje a platí jen za poptávku, kterou chce. Prémiový profil je zvýraznění a kontakty nezahrnuje.</p></details>
+          <details><summary>Proč se platí za kontakt a není to provize z ceny zakázky?</summary><p>Provize by se musela hlídat podle toho, za kolik se práce nakonec udělá, a právě tam by vznikala motivace domluvit se mimo portál. Poplatek za kontakt se platí předem za pozornost, takže řemeslník nás nemá proč obcházet. Nemusíme také nic kontrolovat po dokončení zakázky.</p></details>
+          <details><summary>Co když se řemeslník s klientem domluví mimo portál?</summary><p>Úplně tomu zabránit nejde a netvrdíme, že ano. Snižujeme ale důvody: kontakty jsou skryté do odemčení, chat do odpovědi řemeslníka skrývá telefony, e-maily a odkazy, recenze jdou jen k zakázkám přes FixIt, záruka platí jen u nich a poplatek se platí za kontakt, ne z ceny zakázky. Obcházení platformy zakazují obchodní podmínky a při opakovaném porušení může být profil zrušen.</p></details>
+          <details><summary>Proč bych měl/a zůstat na FixIt i po prvním kontaktu?</summary><p>Kvůli recenzím (jen z portálu), které řemeslníkovi zvedají pozici v seznamu, záruce na práci (návrh) a opakovaným zakázkám jedním klikem. To mimo portál nezíská.</p></details>
           <details><summary>Jsou ceny závazné?</summary><p>Ne. Jde o návrh ceníku v rámci školního projektu (Základy podnikání). Částky se můžou při dalším vývoji změnit.</p></details>
         </section>
       </div>`;
@@ -445,19 +472,148 @@ const Pages = (() => {
      #/ pro roli řemeslník – rozcestník
      ====================================================================== */
   function craftsmanHome(root) {
+    const lead = (k, job, where, text, tag) => `
+      <article class="lead-card" style="--k:${k}">
+        <div class="lc-head"><span class="lc-ico">${iconSvg(job[1], 18)}</span><b>${job[0]}</b><small>${where}</small><span class="lc-tag">${tag}</span></div>
+        <p>${text}</p>
+        <div class="lc-foot"><span class="lc-hide">Kontakt skrytý</span><span class="lc-unlock">Odemknout · ${czk(FEE_CONTACT)}</span></div>
+      </article>`;
     root.innerHTML = `
-      <div class="page-inner">
-        <p class="eyebrow">Pro řemeslníky</p>
-        <h1 id="pro-title">Nové zakázky z vašeho okolí</h1>
-        <p class="lead-left">Klienti na FixIt popisují problém a my jim ukazujeme nejbližší vhodné řemeslníky. Vy platíte jen za kontakt, který si odemknete.</p>
-        <div class="fee-grid">
-          <a class="fee-card pro-link" href="#/registrace-remeslnika"><h2>Registrace řemeslníka</h2><p>Vytvořte si účet a vyplňte obory, obec, popis a sazbu.</p></a>
-          <a class="fee-card pro-link" href="#/profil"><h2>Můj profil</h2><p>Upravte údaje a nastavte, kdy můžete přijet.</p></a>
-          <a class="fee-card pro-link" href="#/poplatky"><h2>Ceník poplatků</h2><p>100 Kč za kontakt, prémiový profil 299 Kč měsíčně (návrh).</p></a>
-        </div>
-        <p class="muted">Chcete jen najít řemeslníka? Přepněte si roli v záhlaví na „Jsem klient“.</p>
+      <div class="page-inner pro">
+        <section class="pro-hero" aria-labelledby="pro-title">
+          <div class="pro-copy">
+            <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Pro řemeslníky</p>
+            <h1 id="pro-title">Nové zakázky <em>z vašeho okolí</em></h1>
+            <p class="pro-lead">Klienti na FixIt popisují problém a my jim ukazujeme nejbližší vhodné řemeslníky. Vy platíte jen za kontakt, který si odemknete.</p>
+            <div class="pro-cta">
+              <a class="btn btn-primary btn-lg magnetic" href="#/registrace-remeslnika">Vytvořit profil řemeslníka
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <a class="btn btn-ghost btn-lg" href="#/poplatky">Ceník poplatků</a>
+            </div>
+            <ul class="trust" aria-label="Výhody pro řemeslníky">
+              <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Profil zdarma</li>
+              <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Bez měsíčního závazku</li>
+              <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Platíte jen za odemčené kontakty</li>
+            </ul>
+          </div>
+          <div class="lead-stack" aria-hidden="true">
+            ${lead(0, ['Instalatér', 'drop'], 'Rakovník · 0,6 km', 'Kape kohoutek u umyvadla, potřebuji vyměnit těsnění.', 'Dnes')}
+            ${lead(1, ['Elektrikář', 'bolt'], 'Kladno · 3,2 km', 'Nejde světlo v obýváku a vyhodilo jistič.', 'Urgentní')}
+            ${lead(2, ['Topenář', 'flame'], 'Slaný · 7,8 km', 'Studený radiátor v obýváku, topí jen dole.', 'Tento týden')}
+            <p class="lead-note">Ukázka poptávek, data jsou smyšlená.</p>
+          </div>
+        </section>
+
+        <section class="pro-steps" aria-labelledby="steps-title">
+          <h2 id="steps-title" class="sr-only">Jak to funguje</h2>
+          <article class="bento-card glow" data-reveal>
+            <p class="b-kicker">1 · Profil</p>
+            <h3>Vyplníte obory, obec a volné termíny</h3>
+            <p class="b-sub">Zabere to pár minut a je to zdarma. Klienti vás uvidí na mapě i v seznamu.</p>
+          </article>
+          <article class="bento-card glow" data-reveal style="--d:80ms">
+            <p class="b-kicker">2 · Poptávky</p>
+            <h3>Dostanete poptávky z okolí</h3>
+            <p class="b-sub">Napřed vidíte obor a obec. Podrobnosti a kontakt klienta jsou skryté. <a href="#/poptavky">Vyzkoušet demo poptávek →</a></p>
+          </article>
+          <article class="bento-card glow" data-reveal style="--d:160ms">
+            <p class="b-kicker">3 · Kontakt</p>
+            <h3>Zaplatíte jen to, co si odemknete</h3>
+            <p class="b-sub">Žádný paušál a žádná provize z ceny zakázky.</p>
+          </article>
+        </section>
+
+        <section class="pro-price" aria-labelledby="price-title">
+          <h2 id="price-title" class="sr-only">Cena</h2>
+          <article class="bento-card glow" data-reveal>
+            <p class="b-kicker">Odemčený kontakt</p>
+            <p class="big"><span data-count="${FEE_CONTACT}">${FEE_CONTACT}</span> Kč</p>
+            <p class="b-sub">za jednu poptávku, kterou si odemknete. Základ našeho ceníku.</p>
+          </article>
+          <article class="bento-card glow" data-reveal style="--d:100ms">
+            <p class="b-kicker">Prémiový profil · volitelný</p>
+            <p class="big"><span data-count="${FEE_PREMIUM}">${FEE_PREMIUM}</span> Kč<small> / měs.</small></p>
+            <p class="b-sub">odznak Premium, výraznější karta a přednost při stejné vzdálenosti (návrh).</p>
+          </article>
+        </section>
+
+        <section class="pro-cta-band" data-reveal>
+          <div>
+            <h2>Začněte ještě dnes</h2>
+            <p>Vytvořte si profil, nastavte dostupnost a nechte klienty, ať vás najdou.</p>
+          </div>
+          <div class="pro-cta">
+            <a class="btn btn-primary btn-lg" href="#/registrace-remeslnika">Registrace řemeslníka</a>
+            <a class="btn btn-ghost btn-lg" href="#/profil">Můj profil</a>
+          </div>
+        </section>
+
+        <p class="pro-foot">Chcete jen najít řemeslníka? Přepněte si roli v záhlaví na „Jsem klient“. Návrh ceníku, nejde o závazné ceny.</p>
       </div>`;
+    if (typeof FX !== 'undefined') FX.reveal(root);
   }
 
-  return { fees, register, profile, craftsmanHome };
+  /* ======================================================================
+     #/poptavky – demo schránky poptávek řemeslníka
+     ====================================================================== */
+  const DEMO_LEADS = [
+    { id: 'l1', trade: 'Instalatér', icon: 'drop', town: 'Rakovník', km: 0.6, when: 'Dnes', tone: 'ok', text: 'Kape kohoutek u umyvadla v koupelně, potřebuji vyměnit těsnění.', name: 'Petra K.', phone: '+420 777 000 101', email: 'petra.k@example.com' },
+    { id: 'l2', trade: 'Elektrikář', icon: 'bolt', town: 'Kladno', km: 3.2, when: 'Urgentní', tone: 'hot', text: 'Nejde světlo v obýváku a po zapnutí vyhodilo jistič.', name: 'Tomáš R.', phone: '+420 777 000 102', email: 'tomas.r@example.com' },
+    { id: 'l3', trade: 'Topenář', icon: 'flame', town: 'Slaný', km: 7.8, when: 'Tento týden', tone: 'mid', text: 'Studený radiátor v obýváku, topí jen dole. Kdy můžete přijet?', name: 'Jana M.', phone: '+420 777 000 103', email: 'jana.m@example.com' },
+    { id: 'l4', trade: 'Zámečník', icon: 'key', town: 'Tuchlovice', km: 11.4, when: 'Dnes', tone: 'ok', text: 'Zabouchnuté dveře od bytu, potřebuji otevřít bez poškození zámku.', name: 'Martin S.', phone: '+420 777 000 104', email: 'martin.s@example.com' },
+  ];
+  const leadsKey = () => `leads:${Auth.user()?.id || 'anon'}`;
+  const loadLeads = () => { const v = storage.getJson(leadsKey(), []); return Array.isArray(v) ? v : []; };
+
+  function leads(root) {
+    const paint = () => {
+      const open = new Set(loadLeads());
+      root.innerHTML = `
+        <div class="page-inner">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Demo schránky řemeslníka</p>
+          <h1 id="leads-title">Poptávky z vašeho okolí</h1>
+          <p class="note-box"><strong>Ukázka: poptávky i kontakty jsou smyšlené a nic se neúčtuje.</strong> Takhle by vypadalo odemykání kontaktů za ${czk(FEE_CONTACT)}. Dokud kontakt neodemknete, vidíte jen obor, obec a stručný popis.</p>
+          <div class="leads-sum" aria-live="polite">
+            <span><strong>${open.size}</strong> ${plural(open.size, ['odemčený kontakt', 'odemčené kontakty', 'odemčených kontaktů'])}</span>
+            <span>k úhradě <strong>${czk(open.size * FEE_CONTACT)}</strong> (demo)</span>
+            ${open.size ? '<button type="button" class="btn btn-ghost" data-lead-reset>Začít znovu</button>' : ''}
+          </div>
+          <div class="leads-list">
+            ${DEMO_LEADS.map((l, i) => {
+              const un = open.has(l.id);
+              return `
+              <article class="lead-item${un ? ' is-open' : ''}" style="--i:${i}">
+                <div class="lc-head"><span class="lc-ico">${iconSvg(l.icon, 20)}</span><b>${esc(l.trade)}</b><small>${esc(l.town)} · ${formatKm(l.km)}</small><span class="lc-tag tone-${l.tone}">${esc(l.when)}</span></div>
+                <p class="li-text">${esc(l.text)}</p>
+                ${un ? `
+                  <div class="li-contact">
+                    <strong>${esc(l.name)}</strong>
+                    <a href="tel:${esc(l.phone.replace(/\s/g, ''))}">${esc(l.phone)}</a>
+                    <a href="mailto:${esc(l.email)}">${esc(l.email)}</a>
+                  </div>` : `
+                  <div class="li-locked">
+                    <span class="li-mask"><span class="masked">${esc((() => { let n = 0; return l.phone.replace(/\d/g, (d) => (++n <= 4 ? d : '•')); })())}</span> · <span class="masked">${esc(l.email.replace(/^(.).*$/, '$1•••@•••'))}</span></span>
+                    <button type="button" class="btn btn-primary" data-lead="${l.id}">Odemknout · ${czk(FEE_CONTACT)}</button>
+                  </div>`}
+              </article>`;
+            }).join('')}
+          </div>
+          <p class="pro-foot">Jméno a kontakt klienta se zobrazí až po odemčení. Klient zase uvidí váš telefon, až když mu odpovíte. Obcházení portálu tak nic nepřináší.</p>
+        </div>`;
+    };
+    root.onclick = (e) => {
+      const unlock = e.target.closest('[data-lead]');
+      if (unlock) {
+        const ids = new Set(loadLeads()); ids.add(unlock.dataset.lead);
+        storage.setJson(leadsKey(), [...ids]);
+        paint();
+        toast('Kontakt odemčen (demo, nic se neúčtuje).');
+        return;
+      }
+      if (e.target.closest('[data-lead-reset]')) { storage.setJson(leadsKey(), []); paint(); }
+    };
+    paint();
+  }
+
+  return { fees, register, profile, craftsmanHome, leads };
 })();
