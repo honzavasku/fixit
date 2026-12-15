@@ -68,11 +68,11 @@ const Pages = (() => {
         </section>
 
         <section class="stay" aria-labelledby="stay-title">
-          <h2 id="stay-title">Proč se vyplatí zůstat na FixIt</h2>
+          <h2 id="stay-title">Proč se vyplatí zůstat na FixniTo</h2>
           <div class="fee-grid">
             <article class="fee-card"><h3>Skryté kontakty</h3><p>Telefon a e-mail klienta uvidíte až po odemčení. Klient zase uvidí váš kontakt, až když odpovíte. Dokud se tak nestane, chat telefony, e-maily a odkazy nahrazuje textem [skryto].</p></article>
-            <article class="fee-card"><h3>Recenze jen z portálu</h3><p>Hodnocení může klient napsat jen k zakázce vyřízené přes FixIt. Řemeslník bez recenzí je v seznamu níž, a podle hodnocení klienti vybírají.</p></article>
-            <article class="fee-card"><h3>Záruka a opakování</h3><p>Záruku na práci (návrh) nabídneme jen u zakázek přes FixIt. Po dokončení půjde zadat zakázku znovu stejnému řemeslníkovi.</p></article>
+            <article class="fee-card"><h3>Recenze jen z portálu</h3><p>Hodnocení může klient napsat jen k zakázce vyřízené přes FixniTo. Řemeslník bez recenzí je v seznamu níž, a podle hodnocení klienti vybírají.</p></article>
+            <article class="fee-card"><h3>Záruka a opakování</h3><p>Záruku na práci (návrh) nabídneme jen u zakázek přes FixniTo. Po dokončení půjde zadat zakázku znovu stejnému řemeslníkovi.</p></article>
           </div>
         </section>
 
@@ -97,8 +97,8 @@ const Pages = (() => {
           <details><summary>K čemu je prémiový profil?</summary><p>Je to volitelné zvýraznění: odznak, výraznější karta a přednost při stejné vzdálenosti. Odemčené kontakty se platí zvlášť.</p></details>
           <details><summary>Bude i předplatné?</summary><p>V dalších fázích ano, jako volitelný balíček (návrh ${czk(FEE_PREMIUM)} měsíčně, 5 kontaktů v ceně, další po ${czk(FEE_CONTACT)}). Na začátku zůstáváme u poplatku za kontakt: řemeslník nic neriskuje a platí jen za poptávku, kterou chce. Prémiový profil je zvýraznění a kontakty nezahrnuje.</p></details>
           <details><summary>Proč se platí za kontakt a není to provize z ceny zakázky?</summary><p>Provize by se musela hlídat podle toho, za kolik se práce nakonec udělá, a právě tam by vznikala motivace domluvit se mimo portál. Poplatek za kontakt se platí předem za pozornost, takže řemeslník nás nemá proč obcházet. Nemusíme také nic kontrolovat po dokončení zakázky.</p></details>
-          <details><summary>Co když se řemeslník s klientem domluví mimo portál?</summary><p>Úplně tomu zabránit nejde a netvrdíme, že ano. Snižujeme ale důvody: kontakty jsou skryté do odemčení, chat do odpovědi řemeslníka skrývá telefony, e-maily a odkazy, recenze jdou jen k zakázkám přes FixIt, záruka platí jen u nich a poplatek se platí za kontakt, ne z ceny zakázky. Obcházení platformy zakazují obchodní podmínky a při opakovaném porušení může být profil zrušen.</p></details>
-          <details><summary>Proč bych měl/a zůstat na FixIt i po prvním kontaktu?</summary><p>Kvůli recenzím (jen z portálu), které řemeslníkovi zvedají pozici v seznamu, záruce na práci (návrh) a opakovaným zakázkám jedním klikem. To mimo portál nezíská.</p></details>
+          <details><summary>Co když se řemeslník s klientem domluví mimo portál?</summary><p>Úplně tomu zabránit nejde a netvrdíme, že ano. Snižujeme ale důvody: kontakty jsou skryté do odemčení, chat do odpovědi řemeslníka skrývá telefony, e-maily a odkazy, recenze jdou jen k zakázkám přes FixniTo, záruka platí jen u nich a poplatek se platí za kontakt, ne z ceny zakázky. Obcházení platformy zakazují obchodní podmínky a při opakovaném porušení může být profil zrušen.</p></details>
+          <details><summary>Proč bych měl/a zůstat na FixniTo i po prvním kontaktu?</summary><p>Kvůli recenzím (jen z portálu), které řemeslníkovi zvedají pozici v seznamu, záruce na práci (návrh) a opakovaným zakázkám jedním klikem. To mimo portál nezíská.</p></details>
           <details><summary>Jsou ceny závazné?</summary><p>Ne. Jde o návrh ceníku v rámci školního projektu (Základy podnikání). Částky se můžou při dalším vývoji změnit.</p></details>
         </section>
       </div>`;
@@ -484,7 +484,7 @@ const Pages = (() => {
           <div class="pro-copy">
             <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Pro řemeslníky</p>
             <h1 id="pro-title">Nové zakázky <em>z vašeho okolí</em></h1>
-            <p class="pro-lead">Klienti na FixIt popisují problém a my jim ukazujeme nejbližší vhodné řemeslníky. Vy platíte jen za kontakt, který si odemknete.</p>
+            <p class="pro-lead">Klienti na FixniTo popisují problém a my jim ukazujeme nejbližší vhodné řemeslníky. Vy platíte jen za kontakt, který si odemknete.</p>
             <div class="pro-cta">
               <a class="btn btn-primary btn-lg magnetic" href="#/registrace-remeslnika">Vytvořit profil řemeslníka
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

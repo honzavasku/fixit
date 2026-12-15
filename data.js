@@ -1,5 +1,5 @@
 /* ==========================================================================
-   data.js – lokální (záložní) data pro FixIt. JEDINÝ ZDROJ PRAVDY pro seed:
+   data.js – lokální (záložní) data pro FixniTo. JEDINÝ ZDROJ PRAVDY pro seed:
    z tohoto souboru generuje `node tools/build-seed.mjs` soubor supabase/seed.sql.
 
    !! Všechna jména, telefony a e-maily řemeslníků jsou vymyšlené (telefony

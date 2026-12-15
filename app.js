@@ -1,5 +1,5 @@
 /* ==========================================================================
-   app.js – FixIt: role, hashové routování, vyhledávání, výsledky, chat
+   app.js – FixniTo: role, hashové routování, vyhledávání, výsledky, chat
    Závisí na: config.js, util.js, data.js, maps.js, categories.js,
    availability.js, address-input.js, data-source.js, auth.js, pages.js
    (a na Leafletu – globální `L`).
@@ -12,7 +12,7 @@
 'use strict';
 
 const RADIUS_KM = 30;               // poloměr hledání
-const ROLE_KEY = 'role';            // localStorage: fixit:role
+const ROLE_KEY = 'role';            // localStorage: fixnito:role
 const ROLES = ['client', 'craftsman', 'guest'];
 
 const state = {
@@ -86,8 +86,8 @@ function chooseRole(role) {
    ========================================================================== */
 const VIEWS = { '/': 'home', '/hledat': 'results', '/poplatky': 'fees', '/poptavky': 'leads', '/profil': 'profile', '/registrace-remeslnika': 'register' };
 const TITLES = {
-  home: 'FixIt – řemeslník na dosah', pro: 'FixIt – pro řemeslníky', results: 'Výsledky hledání – FixIt',
-  fees: 'Ceník poplatků – FixIt', leads: 'Poptávky – FixIt', profile: 'Můj profil – FixIt', register: 'Registrace řemeslníka – FixIt',
+  home: 'FixniTo – řemeslník na dosah', pro: 'FixniTo – pro řemeslníky', results: 'Výsledky hledání – FixniTo',
+  fees: 'Ceník poplatků – FixniTo', leads: 'Poptávky – FixniTo', profile: 'Můj profil – FixniTo', register: 'Registrace řemeslníka – FixniTo',
 };
 
 function parseHash() {
@@ -396,7 +396,7 @@ function contactBlockHtml(c) {
       <blockquote class="review review-own">
         <p>${job.review.text ? `„${esc(job.review.text)}“` : 'Bez komentáře'}</p>
         <footer>– Vaše recenze, ${'★'.repeat(job.review.stars)}<span class="sr-only"> ${job.review.stars} z 5</span>
-          <span class="via">✓ zakázka přes FixIt · záruka 6 měsíců (návrh)</span></footer>
+          <span class="via">✓ zakázka přes FixniTo · záruka 6 měsíců (návrh)</span></footer>
       </blockquote>` : '';
   let contact;
   if (open && (c.phone || c.email)) {
@@ -448,7 +448,7 @@ function cardHtml(c, i = 0) {
   const review = c.review ? `
       <blockquote class="review">
         <p>„${esc(c.review.text)}“</p>
-        <footer>– ${esc(c.review.author)}, ${'★'.repeat(c.review.stars)}<span class="sr-only"> ${c.review.stars} z 5</span> <span class="via">✓ zakázka přes FixIt</span></footer>
+        <footer>– ${esc(c.review.author)}, ${'★'.repeat(c.review.stars)}<span class="sr-only"> ${c.review.stars} z 5</span> <span class="via">✓ zakázka přes FixniTo</span></footer>
       </blockquote>` : '';
 
   return `
@@ -612,7 +612,7 @@ function setResultsTab(tab) {
 }
 
 /* ==========================================================================
-   Chat – simulovaný, konverzace v localStorage (fixit:chat:<uživatel>:<řemeslník>)
+   Chat – simulovaný, konverzace v localStorage (fixnito:chat:<uživatel>:<řemeslník>)
    Psát zprávy smí jen přihlášený uživatel.
    ========================================================================== */
 const chat = { c: null, opener: null, timers: {}, reviewOpen: false, stars: 0 };
@@ -677,7 +677,7 @@ function renderChatActions() {
   if (chat.reviewOpen) {
     box.innerHTML = `
       <form id="review-form" class="review-form">
-        <p class="rf-title">Jak to dopadlo? Hodnotit lze jen zakázky vyřízené přes FixIt.</p>
+        <p class="rf-title">Jak to dopadlo? Hodnotit lze jen zakázky vyřízené přes FixniTo.</p>
         <div class="stars-input" role="group" aria-label="Hodnocení">${[1, 2, 3, 4, 5].map((n) =>
           `<button type="button" data-star="${n}" aria-pressed="${chat.stars >= n}" aria-label="${n} z 5" class="${chat.stars >= n ? 'on' : ''}">★</button>`).join('')}</div>
         <textarea id="review-text" rows="2" maxlength="300" placeholder="Pár slov k práci (nepovinné)"></textarea>
@@ -687,7 +687,7 @@ function renderChatActions() {
         </div>
       </form>`;
   } else if (job?.done && !job.again) {
-    box.innerHTML = '<p class="done-line">✓ Zakázka dokončena přes FixIt. Na práci platí záruka 6 měsíců (návrh).</p>';
+    box.innerHTML = '<p class="done-line">✓ Zakázka dokončena přes FixniTo. Na práci platí záruka 6 měsíců (návrh).</p>';
   } else {
     box.innerHTML = '<button type="button" class="btn btn-secondary" data-chat-act="finish">Označit zakázku jako dokončenou</button>';
   }
@@ -958,7 +958,7 @@ async function init() {
 
 document.addEventListener('DOMContentLoaded', () => {
   init().catch((err) => {
-    console.error('FixIt se nepodařilo spustit:', err);
+    console.error('FixniTo se nepodařilo spustit:', err);
     const main = $('#main');
     if (main) main.insertAdjacentHTML('afterbegin', '<p class="error" role="alert" style="padding:24px">Aplikaci se nepodařilo spustit. Zkuste stránku obnovit.</p>');
   });

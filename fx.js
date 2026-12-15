@@ -1,5 +1,5 @@
 /* ==========================================================================
-   fx.js – FixIt: animace a efekty (bez knihoven)
+   fx.js – FixniTo: animace a efekty (bez knihoven)
    - měnící se slovo v nadpisu + morfující blob a ikona
    - záře kurzoru, magnetické tlačítko, odhalování při scrollu, počítadla
    - plynulé přechody mezi stránkami (View Transitions API)

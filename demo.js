@@ -174,7 +174,7 @@ const DemoTour = (() => {
   /* ---------- scénář ---------- */
   const STEPS = [
     {
-      cap: 'FixIt: najděte řemeslníka podle problému, ne podle oboru.',
+      cap: 'FixniTo: najděte řemeslníka podle problému, ne podle oboru.',
       async run() {
         await ensureHome();
         scrollTop();
@@ -186,7 +186,7 @@ const DemoTour = (() => {
       },
     },
     {
-      cap: 'Popíšete problém vlastními slovy. FixIt sám pozná, jaký obor potřebujete.',
+      cap: 'Popíšete problém vlastními slovy. FixniTo sám pozná, jaký obor potřebujete.',
       async run() {
         await ensureHome();
         const p = $('#problem');
@@ -196,7 +196,7 @@ const DemoTour = (() => {
       },
     },
     {
-      cap: 'Zadáte obec a FixIt hledá v okolí.',
+      cap: 'Zadáte obec a FixniTo hledá v okolí.',
       async run() {
         await ensureHome();
         const a = $('#address');
@@ -215,7 +215,7 @@ const DemoTour = (() => {
       },
     },
     {
-      cap: 'Jedno kliknutí. FixIt pozná obor a během chvilky ukáže nejbližší řemeslníky.',
+      cap: 'Jedno kliknutí. FixniTo pozná obor a během chvilky ukáže nejbližší řemeslníky.',
       async run() {
         await ensureHome();
         if (!$('#problem').value) { $('#problem').value = PROBLEM; $('#problem').dispatchEvent(new Event('input', { bubbles: true })); }
@@ -274,7 +274,7 @@ const DemoTour = (() => {
       },
     },
     {
-      cap: 'Recenzi jde napsat jen k zakázce vyřízené přes FixIt. Na práci platí záruka.',
+      cap: 'Recenzi jde napsat jen k zakázce vyřízené přes FixniTo. Na práci platí záruka.',
       async run() {
         await ensureResults();
         const c = firstCard();
@@ -341,7 +341,7 @@ const DemoTour = (() => {
       },
     },
     {
-      cap: 'To je FixIt: řemeslník na dosah. Děkujeme za pozornost!',
+      cap: 'To je FixniTo: řemeslník na dosah. Děkujeme za pozornost!',
       async run() {
         closeModals();
         Roles.set(savedRole || 'client'); applyRole();

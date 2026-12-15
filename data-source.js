@@ -5,7 +5,7 @@
      - SUPABASE_URL + SUPABASE_ANON_KEY vyplněné → adaptér `supabase`
        (supabase-js v2 z CDN s pevnou verzí a kontrolou integrity),
      - jinak (nebo při chybě načtení) → adaptér `local` (data z data.js,
-       simulované přihlášení v localStorage s prefixem `fixit:`).
+       simulované přihlášení v localStorage s prefixem `fixnito:`).
 
    Oba adaptéry mají stejné rozhraní:
      mode, passwordless
@@ -153,7 +153,7 @@ function createLocalAdapter() {
    ========================================================================== */
 function createSupabaseAdapter(url, anonKey) {
   const sb = window.supabase.createClient(url, anonKey, {
-    auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'fixit:auth' },
+    auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'fixnito:auth' },
   });
   const redirectTo = location.origin + location.pathname;
 

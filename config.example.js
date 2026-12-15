@@ -1,5 +1,5 @@
 /* ==========================================================================
-   config.example.js – vzor konfigurace FixIt
+   config.example.js – vzor konfigurace FixniTo
    --------------------------------------------------------------------------
    1. Zkopíruj tento soubor jako config.js (cp config.example.js config.js).
    2. Vyplň hodnoty. Nechané prázdné = aplikace běží v záložním režimu
@@ -10,7 +10,7 @@
       - klíč Mapy.com (v konzoli developer.mapy.com ho omez na svou doménu).
    !! Klíč "service_role" ani žádné jiné tajné klíče sem NIKDY nevkládej.
    ========================================================================== */
-window.FIXIT_CONFIG = {
+window.FIXNITO_CONFIG = {
   // Supabase → Project Settings → API → Project URL
   SUPABASE_URL: '',
   // Supabase → Project Settings → API → anon public key

@@ -25,7 +25,7 @@ const depth = (c) => { let d = 1; for (let p = c.parent_id; p; p = CATEGORIES.fi
 
 const out = [];
 out.push(`-- ============================================================================
--- FixIt – ukázková data (seed). VYGENEROVÁNO: node tools/build-seed.mjs (z data.js).
+-- FixniTo – ukázková data (seed). VYGENEROVÁNO: node tools/build-seed.mjs (z data.js).
 -- Needituj ručně. Spusť ručně v Supabase SQL editoru PO supabase/schema.sql.
 -- Skript je opakovatelný: aktualizuje kategorie, ceník a demo řemeslníky.
 --

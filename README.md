@@ -1,8 +1,8 @@
-# FixIt
+# FixniTo
 
 > **Ukázkový prototyp, data jsou smyšlená.** Školní projekt (Základy podnikání). Rozhraní je česky.
 
-FixIt je statický web, kde člověk popíše problém v domácnosti (např. „kape mi kohoutek“) a dostane
+FixniTo je statický web, kde člověk popíše problém v domácnosti (např. „kape mi kohoutek“) a dostane
 **nejbližší vhodné řemeslníky** na mapě i v seznamu, **orientační odhad ceny** a jejich **nejbližší volný termín**.
 Řemeslníci se mohou zaregistrovat, vyplnit profil a nastavit dostupnost.
 
@@ -33,7 +33,7 @@ FixIt je statický web, kde člověk popíše problém v domácnosti (např. „
 ├── fx.js                  # animace a efekty: měnící se slovo, morfující blob, přechody stránek, „analýza“
 ├── config.js              # TVÉ klíče (veřejné!) – prázdné = záložní režim
 ├── config.example.js      # vzor bez hodnot
-├── util.js                # pomocné funkce, localStorage (prefix fixit:), modální okna, toasty
+├── util.js                # pomocné funkce, localStorage (prefix fixnito:), modální okna, toasty
 ├── data.js                # lokální data: strom kategorií, ceník, 18 smyšlených řemeslníků + dostupnost
 ├── maps.js                # vrstva map: geocode / suggest / tileLayer (Mapy.com nebo OSM)
 ├── categories.js          # strom kategorií, classifyProblem, výběr kategorie, odhad ceny
@@ -60,7 +60,7 @@ Písmo Plus Jakarta Sans z Google Fonts (při nedostupnosti systémové písmo).
 Web se musí otevřít přes jednoduchý server (ne z `file://`):
 
 ```bash
-cd FixIt
+cd FixniTo
 python3 -m http.server 8000
 # nebo: npx serve .
 ```
@@ -76,7 +76,7 @@ nevyžaduje ani neukládá) a je to v okně přihlášení viditelně označené
 `config.js` vyplňuješ ručně. Vzor je `config.example.js`.
 
 ```js
-window.FIXIT_CONFIG = {
+window.FIXNITO_CONFIG = {
   SUPABASE_URL: '',        // https://xxxx.supabase.co
   SUPABASE_ANON_KEY: '',   // veřejný „anon“ / „publishable“ klíč
   MAPY_API_KEY: '',        // klíč z developer.mapy.com
@@ -163,7 +163,7 @@ v adrese (`#/hledat?lat=…&lng=…&kat=…&q=…`), takže je lze sdílet.
 
 ## Jak to funguje
 
-- **Role** (modální okno při první návštěvě, uložené jako `fixit:role`, změna v záhlaví):
+- **Role** (modální okno při první návštěvě, uložené jako `fixnito:role`, změna v záhlaví):
   *klient* vidí vyhledávání; *řemeslník* vidí Registrace řemeslníka, Můj profil a Ceník poplatků;
   „Jen se podívám“ = jen vyhledávání. Po přihlášení se role převezme z účtu.
 - **Kategorie** jsou data (tabulka `categories`, strom o max. 3 úrovních). Výběr je proklik po úrovních
@@ -185,7 +185,7 @@ v adrese (`#/hledat?lat=…&lng=…&kat=…&q=…`), takže je lze sdílet.
   ukládání oblíbených a úpravu profilu řemeslníka. Hledání funguje bez přihlášení.
 - **Data** jdou přes `data-source.js` se dvěma adaptéry (`local`, `supabase`) se stejným rozhraním, **mapy** přes
   `maps.js` (`geocode`, `suggest`, `tileLayer`).
-- **localStorage** používá výhradně klíče s prefixem `fixit:` a každý přístup je v `try/catch`.
+- **localStorage** používá výhradně klíče s prefixem `fixnito:` a každý přístup je v `try/catch`.
 
 ## Co je v demu simulované
 
@@ -193,7 +193,7 @@ v adrese (`#/hledat?lat=…&lng=…&kat=…&q=…`), takže je lze sdílet.
 - **Řemeslníci** – 18 vymyšlených (jména, telefony `+420 777 000 1xx`, e-maily na `example.cz`, recenze,
   hodnocení, odznak „Ověřený“, termíny).
 - **Chat a poptávky** – odpovědi řemeslníků jsou předpřipravené a označené „Ukázková odpověď (demo)“, zpráva
-  nikam neodchází. Konverzace se ukládá lokálně (`fixit:chat:<uživatel>:<řemeslník>`) a psát smí jen přihlášený.
+  nikam neodchází. Konverzace se ukládá lokálně (`fixnito:chat:<uživatel>:<řemeslník>`) a psát smí jen přihlášený.
 - **Odemykání kontaktů za 100 Kč** – jen návrh; kontakt skutečných (nedemo) řemeslníků je v seznamu zamčený.
 - **Ověření řemeslníka** (`verified`) – ukázkový příznak, nastavuje ho jen správce databáze.
 - **Ceny** – ilustrativní (viz výše).

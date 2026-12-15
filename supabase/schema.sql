@@ -1,5 +1,5 @@
 -- ============================================================================
--- FixIt – databázové schéma pro Supabase (PostgreSQL)
+-- FixniTo – databázové schéma pro Supabase (PostgreSQL)
 -- Spusť JEDNOU ručně: Supabase → SQL Editor → New query → vlož celý soubor → Run.
 -- Pak spusť supabase/seed.sql. Skript je opakovatelný (idempotentní).
 --

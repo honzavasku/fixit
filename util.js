@@ -1,10 +1,10 @@
 /* ==========================================================================
-   util.js – společné pomocné funkce FixIt (DOM, text, úložiště, modální okna)
+   util.js – společné pomocné funkce FixniTo (DOM, text, úložiště, modální okna)
    ========================================================================== */
 'use strict';
 
-const CFG = window.FIXIT_CONFIG || {};
-const STORAGE_PREFIX = 'fixit:';
+const CFG = window.FIXNITO_CONFIG || {};
+const STORAGE_PREFIX = 'fixnito:';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -44,7 +44,7 @@ function debounce(fn, ms) {
   return wrapped;
 }
 
-/** Úložiště odolné vůči zablokovanému localStorage (soukromý režim apod.). Klíče mají prefix `fixit:`. */
+/** Úložiště odolné vůči zablokovanému localStorage (soukromý režim apod.). Klíče mají prefix `fixnito:`. */
 const memoryStore = {};
 const storage = {
   get(key) {

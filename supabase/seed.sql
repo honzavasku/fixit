@@ -1,5 +1,5 @@
 -- ============================================================================
--- FixIt – ukázková data (seed). VYGENEROVÁNO: node tools/build-seed.mjs (z data.js).
+-- FixniTo – ukázková data (seed). VYGENEROVÁNO: node tools/build-seed.mjs (z data.js).
 -- Needituj ručně. Spusť ručně v Supabase SQL editoru PO supabase/schema.sql.
 -- Skript je opakovatelný: aktualizuje kategorie, ceník a demo řemeslníky.
 --
