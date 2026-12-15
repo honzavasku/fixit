@@ -562,7 +562,7 @@ const Pages = (() => {
     { id: 'l3', trade: 'Topenář', icon: 'flame', town: 'Slaný', km: 7.8, when: 'Tento týden', tone: 'mid', text: 'Studený radiátor v obýváku, topí jen dole. Kdy můžete přijet?', name: 'Jana M.', phone: '+420 777 000 103', email: 'jana.m@example.com' },
     { id: 'l4', trade: 'Zámečník', icon: 'key', town: 'Tuchlovice', km: 11.4, when: 'Dnes', tone: 'ok', text: 'Zabouchnuté dveře od bytu, potřebuji otevřít bez poškození zámku.', name: 'Martin S.', phone: '+420 777 000 104', email: 'martin.s@example.com' },
   ];
-  const leadsKey = () => `leads:${Auth.user()?.id || 'anon'}`;
+  const leadsKey = () => `leads:${storeUid()}`;
   const loadLeads = () => { const v = storage.getJson(leadsKey(), []); return Array.isArray(v) ? v : []; };
 
   function leads(root) {

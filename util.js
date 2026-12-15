@@ -65,6 +65,9 @@ const storage = {
   setJson(key, value) { storage.set(key, JSON.stringify(value)); },
 };
 
+/** Identita, pod kterou se ukládají konverzace a zakázky. Automatická ukázka používá oddělený klíč „demo“. */
+const storeUid = () => ((typeof DemoTour !== 'undefined' && DemoTour.active) ? 'demo' : (Auth.user()?.id || 'anon'));
+
 /** Číselný „seed“ z řetězce (pro barvu avatara). */
 function seedFromId(id) {
   let h = 0;

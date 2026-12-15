@@ -378,7 +378,7 @@ function paintFav(btn, on) {
 }
 
 /* ---------- Skryté kontakty, dokončené zakázky ---------- */
-const jobsKey = () => `jobs:${Auth.user()?.id || 'anon'}`;
+const jobsKey = () => `jobs:${storeUid()}`;
 const loadJobs = () => { const j = storage.getJson(jobsKey(), {}); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; };
 const saveJobs = (j) => storage.setJson(jobsKey(), j);
 
@@ -631,7 +631,7 @@ const SIMULATED_REPLIES = [
   () => 'Platí, ozvu se den předem telefonicky. Děkuji!',
 ];
 
-const chatKey = (cid) => `chat:${Auth.user()?.id || 'anon'}:${cid}`;
+const chatKey = (cid) => `chat:${storeUid()}:${cid}`;
 
 function loadChat(cid) {
   const parsed = storage.getJson(chatKey(cid), []);
@@ -699,6 +699,14 @@ function pushMessage(cid, from, text, demo = false) {
   saveChat(cid, messages);
 }
 
+/** Zpoždění simulované odpovědi. V automatické ukázce je delší, aby stihla být vidět ochrana kontaktů. */
+function replyDelay(c) {
+  if (typeof DemoTour !== 'undefined' && DemoTour.active) {
+    return loadChat(c.id).filter((m) => m.from === 'me').length >= 2 ? 3000 : 11000;
+  }
+  return 1400 + Math.random() * 900;
+}
+
 /** Po chvíli „odpoví“ řemeslník – ukázková odpověď, jasně označená jako demo. */
 function scheduleReply(c) {
   clearTimeout(chat.timers[c.id]);
@@ -710,11 +718,13 @@ function scheduleReply(c) {
     pushMessage(c.id, 'them', SIMULATED_REPLIES[Math.min(repliesSoFar, SIMULATED_REPLIES.length - 1)](c), true);
     refreshCard(c.id);
     if (chat.c?.id === c.id) renderChat(false);
-  }, 1400 + Math.random() * 900);
+  }, replyDelay(c));
 }
 
 function openChat(c, opener, { again = false } = {}) {
-  Auth.require('Pro psaní zprávy řemeslníkovi se prosím přihlaste.', () => {
+  // automatická ukázka se obejde bez přihlášení (používá oddělená demo data)
+  const gate = (typeof DemoTour !== 'undefined' && DemoTour.active) ? (_reason, fn) => fn() : Auth.require;
+  gate('Pro psaní zprávy řemeslníkovi se prosím přihlaste.', () => {
     chat.c = c;
     chat.reviewOpen = false; chat.stars = 0;
     $('#chat-warn').hidden = true;

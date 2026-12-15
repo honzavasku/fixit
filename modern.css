@@ -635,3 +635,44 @@ body.is-results { background: var(--night); }
 .lc-tag.tone-mid { background: rgba(157, 209, 241, .18); color: #cde9ff; }
 .card .actions { flex-wrap: wrap; }
 .card .actions .btn { flex: 1 1 auto; white-space: nowrap; padding-inline: 16px; }
+
+
+/* ---------- Tlačítko DEMO a automatická ukázka ---------- */
+button.demo-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; font-family: inherit;
+  padding: 3px 11px 3px 9px; transition: transform .3s var(--spring), box-shadow .3s;
+}
+button.demo-pill::after { content: ''; position: absolute; inset: -3px; border-radius: 999px; border: 2px solid rgba(255, 106, 77, .75); animation: demoPing 2.2s ease-out infinite; pointer-events: none; }
+button.demo-pill:hover { transform: scale(1.08); box-shadow: 0 8px 20px -6px rgba(186, 18, 0, .9); }
+button.demo-pill:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+@keyframes demoPing { 0% { transform: scale(.9); opacity: .9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+
+body.demo-on > *:not(#demo-bar):not(#demo-cursor) { pointer-events: none !important; }
+body.demo-on { cursor: none; }
+body.demo-on * { cursor: none !important; }
+button.demo-pill { }
+#demo-bar {
+  position: fixed; left: 50%; bottom: 22px; z-index: 10000; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; width: min(760px, calc(100vw - 28px)); padding: 12px 14px 14px 16px; border-radius: 22px; overflow: hidden;
+  color: #fff; background: rgba(3, 25, 39, .82); border: 1px solid rgba(255, 255, 255, .22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .8);
+  animation: popSpring .6s var(--spring) both;
+}
+#demo-bar .db-step { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .06em; background: var(--red); font-variant-numeric: tabular-nums; }
+#demo-bar .db-cap { flex: 1; margin: 0; font-family: var(--display); font-size: clamp(15px, 1.7vw, 19px); line-height: 1.3; letter-spacing: -.01em; }
+#demo-bar .db-cap.in { animation: capIn .5s var(--ease); }
+@keyframes capIn { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+#demo-bar .db-btns { display: flex; gap: 6px; flex: none; }
+#demo-bar .db-btns button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; transition: background .2s, transform .25s var(--spring); }
+#demo-bar .db-btns button:hover { background: #fff; color: var(--ink); transform: translateY(-2px); }
+#demo-bar .db-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #ff6a4d, var(--red)); transform-origin: left; transform: scaleX(0); transition: transform .6s var(--ease); }
+#demo-bar.is-paused { box-shadow: 0 0 0 2px #ffcf5c, 0 30px 70px -20px rgba(0, 0, 0, .8); }
+body.demo-on #demo-bar, body.demo-on #demo-bar * { cursor: pointer !important; }
+
+#demo-cursor { position: fixed; left: 0; top: 0; z-index: 10001; pointer-events: none; transition: transform .9s cubic-bezier(.45, .05, .2, 1); will-change: transform; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .55)); }
+#demo-cursor svg { display: block; }
+#demo-cursor .dc-ring { position: absolute; left: -14px; top: -14px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 106, 77, .95); opacity: 0; }
+#demo-cursor.tap .dc-ring { animation: dcTap .5s ease-out; }
+@keyframes dcTap { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.7); } }
+@media (max-width: 640px) { #demo-bar { flex-wrap: wrap; } #demo-bar .db-cap { flex-basis: 100%; order: 3; } }
+@media (prefers-reduced-motion: reduce) { button.demo-pill::after { display: none; } }
